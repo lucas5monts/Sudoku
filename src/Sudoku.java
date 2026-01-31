@@ -45,7 +45,10 @@ public class Sudoku {
      JLabel textLabel = new JLabel();
      JPanel textPanel = new JPanel(); 
      JPanel boardPanel = new JPanel();
-     JPanel buttonPanel = new JPanel();
+     JPanel buttonsPanel = new JPanel();
+
+     JButton numSelected = null;
+     int errors = 0;
 
      Sudoku() { 
         //frame.setVisible(true);
@@ -66,9 +69,9 @@ public class Sudoku {
         setupTiles();
         frame.add(boardPanel, BorderLayout.CENTER);
 
-        buttonPanel.setLayout(new GridLayout(2, 9));
+        buttonsPanel.setLayout(new GridLayout(1, 9));
         setupButtons();
-        frame.add(buttonPanel, BorderLayout.SOUTH);
+        frame.add(buttonsPanel, BorderLayout.SOUTH);
 
         frame.setVisible(true);
      }
@@ -79,10 +82,12 @@ public class Sudoku {
                     Tile tile = new Tile(r, c);
                     char tileChar = puzzle[r].charAt(c);
                     if (tileChar != '-') {
-                        tile.setFont(new Font("Arial", Font.BOLD, 20));
+                        tile.setOpaque(true);
+                        tile.setContentAreaFilled(true);
+                        tile.setBackground(Color.LIGHT_GRAY);
                         tile.setText(String.valueOf(tileChar));
-                        tile.setBackground(Color.lightGray);
-                    } 
+                    }
+ 
                     else {
                         tile.setFont(new Font("Arial", Font.PLAIN, 20));
                         tile.setBackground(Color.white);
@@ -101,6 +106,28 @@ public class Sudoku {
                     }
                     tile.setFocusable(false);
                     boardPanel.add(tile);
+
+                    tile.addActionListener(new ActionListener() {
+                        public void actionPerformed(ActionEvent e) {
+                            Tile tile = (Tile) e.getSource();
+                            int r = tile.r;
+                            int c = tile.c;
+                            if (numSelected != null) {
+                                if (tile.getText() != "") {
+                                    return;
+                                }
+                                String numSelectedText = numSelected.getText();
+                                String tileSolution = String.valueOf(solution[r].charAt(c));
+                                if (tileSolution.equals(numSelectedText))  {
+                                    tile.setText(numSelectedText);
+                                } 
+                                else {
+                                    errors += 1;
+                                    textLabel.setText("Sudoku: " + String.valueOf(errors));
+                                }
+                            }
+                        }
+                    });
                 }
             }
         }
@@ -112,6 +139,17 @@ public class Sudoku {
                 button.setFocusable(false);
                 button.setBackground(Color.white);
                 buttonsPanel.add(button);
+
+                button.addActionListener(new ActionListener() {
+                    public void actionPerformed(ActionEvent e) {
+                        JButton button = (JButton) e.getSource();
+                        if (numSelected != null) {
+                            numSelected.setBackground(Color.white);
+                        }
+                        numSelected = button;
+                        numSelected.setBackground(Color.lightGray);
+                    }
+                });
             }
         }
      }
